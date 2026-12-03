@@ -21,7 +21,7 @@ export const productVariants: ProductVariant[] = [
     description:
       "Dilengkapi dengan bahan tisu pembersih yang 50% lebih tebal dibandingkan tisu standar, sehingga menjamin daya tahan yang lebih baik. Diperkaya dengan ekstrak serai alami, varian ini diformulasikan secara khusus untuk hasil optimal pada sepatu hitam dengan material kulit, kulit sintetis, dan karet.",
     packaging: "",
-    price: "Rp20,000",
+    price: "Rp10.000",
     image: "/images/ekstrak-sereh.jpeg",
     marketplace: shopeeUrl,
     stock: "In Stock",
@@ -34,7 +34,7 @@ export const productVariants: ProductVariant[] = [
     description:
       "Menampilkan bahan tisu yang 50% lebih tebal untuk efisiensi pembersih maksimal. Diperkaya dengan ekstrak rosemary, varian ini menawarkan kegunaan serbaguna dan terbukti sangat efektif untuk sepatu putih berbahan kanvas, kulit, karet, maupun kulit sintetis. Solusi praktis yang siap digunakan kapan saja dan di mana saja.",
     packaging: "",
-    price: "Rp10,000",
+    price: "Rp10.000",
     image: "/images/ekstrak-rosemary.jpeg",
     marketplace: shopeeUrl,
   },
@@ -45,7 +45,7 @@ export const productVariants: ProductVariant[] = [
     description:
       "Tisu basah pembersih sepatu dengan ekstrak kulit jeruk yang membantu mengangkat debu, kotoran, dan noda membandel dari sepatu kamu. Teksturnya tebal dan lembap, jadi sekali usap sudah terasa bersihnya. Aroma jeruk alaminya meninggalkan kesan segar setelah dipakai. Keunggulan: Aroma natural jeruk yang segar; Extra cleansing untuk membersihkan lebih maksimal; Tough on dirt & grime, efektif untuk kotoran membandal; Tekstur tebal dan lembap (thick & moist); Kemasan zip pouch praktis, mudah dibawa ke mana saja. Cara pakai: Buka kemasan, ambil tisu, usap permukaan sepatu hingga bersih, lalu biarkan kering.",
     packaging: "",
-    price: "Rp10,000",
+    price: "Rp10.000",
     image: "/images/varian-baru.jpeg",
     marketplace: shopeeUrl,
   },
