@@ -7,7 +7,8 @@ import { useCart } from "../components/cart-provider";
 import { primaryButton, secondaryButton } from "../components/button-classes";
 import { formatRupiah } from "../../lib/cart";
 import { createOrderCode } from "../../lib/order-code";
-import { buildWaMessage, waOrderUrl } from "../../lib/wa-message";
+import { waOrderUrl, buildWaMessage } from "../../lib/wa-message";
+import type { ShippingOption } from "../../lib/shipping";
 
 type Shipping = "kirim" | "ambil";
 type Errors = Record<string, string>;
@@ -26,6 +27,9 @@ export function CheckoutForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [payError, setPayError] = useState("");
   const [paying, setPaying] = useState(false);
+  const [shippingOptions, setShippingOptions] = useState<ShippingOption[]>([]);
+  const [shippingCost, setShippingCost] = useState(0);
+  const [shippingMessage, setShippingMessage] = useState("");
 
   if (items.length === 0) {
     return (
@@ -65,7 +69,7 @@ export function CheckoutForm() {
     if (!validate()) return;
 
     const code = createOrderCode();
-    const message = buildWaMessage(items, { ...form, code });
+    const message = buildWaMessage(items, { ...form, code, shippingCost });
     window.open(waOrderUrl(message), "_blank", "noopener,noreferrer");
   };
 
@@ -95,7 +99,7 @@ export function CheckoutForm() {
           district: "",
           city: form.city,
           shippingMethod: form.shipping,
-          shippingCost: 0,
+          shippingCost,
         }),
       });
       const data = (await response.json()) as {
@@ -128,6 +132,30 @@ export function CheckoutForm() {
       );
     } finally {
       setPaying(false);
+    }
+  };
+
+  const checkShipping = async () => {
+    setShippingMessage("");
+    if (!form.city.trim()) {
+      setShippingMessage("Isi kecamatan/kota dulu.");
+      return;
+    }
+    const response = await fetch("/api/shipping/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ destination: form.city }),
+    });
+    const data = (await response.json()) as {
+      options?: ShippingOption[];
+      message?: string;
+    };
+    setShippingOptions(data.options ?? []);
+    setShippingCost(0);
+    if (!data.options?.length) {
+      setShippingMessage(
+        data.message ?? "Tidak ada layanan pengiriman untuk lokasi ini.",
+      );
     }
   };
 
@@ -223,6 +251,40 @@ export function CheckoutForm() {
               {errors.city ? (
                 <p className="mt-1 text-sm text-accent">{errors.city}</p>
               ) : null}
+              <button
+                type="button"
+                onClick={checkShipping}
+                className="mt-2 text-sm font-semibold text-accent"
+              >
+                Cek Ongkir
+              </button>
+              {shippingMessage ? (
+                <p className="mt-1 text-sm text-muted">{shippingMessage}</p>
+              ) : null}
+              {shippingOptions.length > 0 ? (
+                <fieldset className="mt-3 grid gap-2">
+                  <legend className="font-semibold">Pilih pengiriman</legend>
+                  {shippingOptions.map((option) => (
+                    <label
+                      key={`${option.courier}-${option.service}`}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="courier"
+                          checked={shippingCost === option.cost}
+                          onChange={() => setShippingCost(option.cost)}
+                        />
+                        {option.courier} — {option.service}
+                      </span>
+                      <span className="font-semibold">
+                        {formatRupiah(option.cost)}
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              ) : null}
             </div>
           </>
         ) : null}
@@ -250,9 +312,21 @@ export function CheckoutForm() {
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex justify-between border-t border-border pt-4">
-          <span>Subtotal</span>
-          <span className="font-bold">{formatRupiah(subtotal)}</span>
+        <div className="mt-4 grid gap-2 border-t border-border pt-4">
+          <div className="flex justify-between">
+            <span>Subtotal</span>
+            <span>{formatRupiah(subtotal)}</span>
+          </div>
+          {shippingCost > 0 ? (
+            <div className="flex justify-between">
+              <span>Ongkir</span>
+              <span>{formatRupiah(shippingCost)}</span>
+            </div>
+          ) : null}
+          <div className="flex justify-between">
+            <span className="font-semibold">Total</span>
+            <span className="font-bold">{formatRupiah(subtotal + shippingCost)}</span>
+          </div>
         </div>
         <button type="submit" className={`${primaryButton} mt-6 w-full`}>
           Pesan via WhatsApp

@@ -9,6 +9,7 @@ export type CheckoutInput = {
   city: string;
   note: string;
   shipping: "kirim" | "ambil";
+  shippingCost?: number;
 };
 
 export function buildWaMessage(items: CartItem[], input: CheckoutInput) {
@@ -21,6 +22,12 @@ export function buildWaMessage(items: CartItem[], input: CheckoutInput) {
         `${index + 1}. ${item.name} x${item.qty} — ${formatRupiah(item.price * item.qty)}`,
     ),
     `Subtotal: ${formatRupiah(subtotalOf(items))}`,
+    ...(input.shippingCost
+      ? [
+          `Ongkir: ${formatRupiah(input.shippingCost)}`,
+          `Total: ${formatRupiah(subtotalOf(items) + input.shippingCost)}`,
+        ]
+      : []),
     "",
     `Nama: ${input.name}`,
     `WA: ${input.wa}`,
