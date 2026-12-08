@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useCart } from "../components/cart-provider";
-import { primaryButton } from "../components/button-classes";
+import { primaryButton, secondaryButton } from "../components/button-classes";
 import { formatRupiah } from "../../lib/cart";
 import { createOrderCode } from "../../lib/order-code";
 import { buildWaMessage, waOrderUrl } from "../../lib/wa-message";
@@ -13,6 +14,7 @@ type Errors = Record<string, string>;
 
 export function CheckoutForm() {
   const { items, subtotal } = useCart();
+  const router = useRouter();
   const [form, setForm] = useState({
     name: "",
     wa: "",
@@ -22,6 +24,8 @@ export function CheckoutForm() {
     shipping: "kirim" as Shipping,
   });
   const [errors, setErrors] = useState<Errors>({});
+  const [payError, setPayError] = useState("");
+  const [paying, setPaying] = useState(false);
 
   if (items.length === 0) {
     return (
@@ -41,8 +45,7 @@ export function CheckoutForm() {
     setForm((current) => ({ ...current, [field]: value }));
   };
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const validate = () => {
     const next: Errors = {};
     if (!form.name.trim()) next.name = "Nama wajib diisi.";
     const digits = form.wa.replace(/[^0-9]/g, "");
@@ -54,11 +57,78 @@ export function CheckoutForm() {
       if (!form.city.trim()) next.city = "Kecamatan/kota wajib diisi.";
     }
     setErrors(next);
-    if (Object.keys(next).length > 0) return;
+    return Object.keys(next).length === 0;
+  };
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!validate()) return;
 
     const code = createOrderCode();
     const message = buildWaMessage(items, { ...form, code });
     window.open(waOrderUrl(message), "_blank", "noopener,noreferrer");
+  };
+
+  const payOnline = async () => {
+    if (!validate()) return;
+    const clientKey = process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY;
+    if (!clientKey) {
+      setPayError("Pembayaran online belum dikonfigurasi. Gunakan WhatsApp.");
+      return;
+    }
+    setPaying(true);
+    setPayError("");
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map(({ slug, name, price, qty }) => ({
+            slug,
+            name,
+            price,
+            qty,
+          })),
+          customerName: form.name,
+          customerWa: form.wa,
+          address: form.address,
+          district: "",
+          city: form.city,
+          shippingMethod: form.shipping,
+          shippingCost: 0,
+        }),
+      });
+      const data = (await response.json()) as {
+        token?: string;
+        code?: string;
+        error?: string;
+      };
+      if (!response.ok || !data.token) {
+        throw new Error(data.error ?? "Gagal membuat pembayaran.");
+      }
+      const script = document.createElement("script");
+      script.src = "https://app.snap.midtrans.com/snap/snap.js";
+      script.setAttribute("data-client-key", clientKey);
+      script.onload = () => {
+        const snap = (
+          window as Window & {
+            snap?: { pay: (token: string, options: object) => void };
+          }
+        ).snap;
+        snap?.pay(data.token as string, {
+          onSuccess: () => {
+            router.push(`/pesanan/${data.code}`);
+          },
+        });
+      };
+      document.head.appendChild(script);
+    } catch (error) {
+      setPayError(
+        error instanceof Error ? error.message : "Gagal membuat pembayaran.",
+      );
+    } finally {
+      setPaying(false);
+    }
   };
 
   const fieldClass =
@@ -187,6 +257,15 @@ export function CheckoutForm() {
         <button type="submit" className={`${primaryButton} mt-6 w-full`}>
           Pesan via WhatsApp
         </button>
+        <button
+          type="button"
+          onClick={payOnline}
+          disabled={paying}
+          className={`${secondaryButton} mt-3 w-full`}
+        >
+          {paying ? "Menyiapkan pembayaran..." : "Bayar Online"}
+        </button>
+        {payError ? <p className="mt-2 text-sm text-accent">{payError}</p> : null}
         <p className="mt-3 text-xs text-muted">
           Pesanan akan dikirim sebagai pesan WhatsApp berisi ringkasan dan kode
           pesanan.
