@@ -1,27 +1,29 @@
+import Link from "next/link";
 import { whatsappUrl } from "../data/links";
 
 const links = [
-  { href: "#kelebihan", label: "Kelebihan" },
-  { href: "#varian", label: "Varian" },
-  { href: "#cara-pakai", label: "Cara Pakai" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/produk", label: "Katalog" },
+  { href: "/cara-pakai", label: "Cara Pakai" },
+  { href: "/tips", label: "Tips" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/tentang", label: "Tentang" },
 ];
 
 export default function Navbar() {
   return (
     <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b border-border bg-background/85 px-5 backdrop-blur-xl">
-      <a href="#top" className="text-lg font-bold">
+      <Link href="/" className="text-lg font-bold">
         Shoeraluze
-      </a>
-      <nav className="ml-auto hidden gap-2 sm:flex" aria-label="Menu utama">
+      </Link>
+      <nav className="ml-auto hidden gap-2 lg:flex" aria-label="Menu utama">
         {links.map((link) => (
-          <a
+          <Link
             key={link.href}
             href={link.href}
             className="inline-flex min-h-11 items-center px-2 text-sm text-muted"
           >
             {link.label}
-          </a>
+          </Link>
         ))}
       </nav>
       <a

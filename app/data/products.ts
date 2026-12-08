@@ -2,6 +2,7 @@ import { shopeeUrl } from "./links";
 
 export type ProductVariant = {
   id: string;
+  slug: string;
   name: string;
   function: string;
   description: string;
@@ -15,6 +16,7 @@ export type ProductVariant = {
 export const productVariants: ProductVariant[] = [
   {
     id: "ekstrak-sereh",
+    slug: "tisu-pembersih-sepatu-ekstrak-sereh",
     name: "Shoera Luze — Varian Ekstrak Sereh",
     function:
       "Tisu 50% lebih tebal + ekstrak serai alami, optimal untuk sepatu hitam (kulit, sintetis, karet).",
@@ -28,6 +30,7 @@ export const productVariants: ProductVariant[] = [
   },
   {
     id: "aroma-rosemary",
+    slug: "tisu-pembersih-sepatu-aroma-rosemary",
     name: "Shoera Luze — Varian Aroma Rosemary",
     function:
       "Tisu 50% lebih tebal + ekstrak rosemary, untuk sepatu putih (kanvas, kulit, karet, sintetis).",
@@ -40,6 +43,7 @@ export const productVariants: ProductVariant[] = [
   },
   {
     id: "shoe-wipes-ekstrak-kulit-jeruk",
+    slug: "tisu-pembersih-sepatu-ekstrak-kulit-jeruk",
     name: "Shoera Luzé Shoe Wipes: Ekstrak Kulit Jeruk",
     function: "Segar, bersih, dan wangi jeruk alami.",
     description:

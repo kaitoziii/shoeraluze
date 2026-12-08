@@ -1,8 +1,4 @@
-const steps = [
-  { id: 1, title: "Ambil tisu", description: "Ambil tisu dari kemasan." },
-  { id: 2, title: "Usap", description: "Usap sepatu hingga bersih." },
-  { id: 3, title: "Selesai", description: "Selesai, lanjut pakai." },
-];
+import { howToSteps } from "../data/content";
 
 export default function HowTo() {
   return (
@@ -12,7 +8,7 @@ export default function HowTo() {
           Cara Pakai
         </h2>
         <ol className="mt-8 grid gap-4 sm:grid-cols-3">
-          {steps.map((step) => (
+          {howToSteps.map((step) => (
             <li
               key={step.id}
               className="flex gap-4 rounded-2xl border border-border bg-surface p-5"
