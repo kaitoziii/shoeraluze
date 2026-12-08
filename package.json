@@ -6,10 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "tsx db/migrate.ts",
+    "db:seed": "tsx db/seed.ts"
   },
   "dependencies": {
     "next": "16.5.0",
+    "postgres": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -22,6 +25,7 @@
     "eslint-config-next": "16.5.0",
     "playwright-core": "^1.65.2",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

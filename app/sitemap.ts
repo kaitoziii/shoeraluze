@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
-import { productVariants } from "./data/products";
+import { getProducts } from "../lib/products-repo";
 import { siteUrl } from "../lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await getProducts();
   const paths = [
     "/",
     "/produk",
@@ -11,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/faq",
     "/tips",
     "/kebijakan-privasi",
-    ...productVariants.map((variant) => `/produk/${variant.slug}`),
+    ...products.map((variant) => `/produk/${variant.slug}`),
   ];
 
   return paths.map((path) => ({

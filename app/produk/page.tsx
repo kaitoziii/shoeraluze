@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { productVariants } from "../data/products";
+import { getProducts } from "../../lib/products-repo";
 import { pageMeta, siteUrl } from "../../lib/seo";
 import { PageHeader } from "../components/PageHeader";
 import { JsonLd } from "../components/JsonLd";
@@ -23,7 +23,8 @@ const breadcrumb = {
   ],
 };
 
-export default function ProdukPage() {
+export default async function ProdukPage() {
+  const products = await getProducts();
   return (
     <main className="flex-1">
       <PageHeader
@@ -33,7 +34,7 @@ export default function ProdukPage() {
       />
       <div className="px-5 pb-24 sm:px-8">
         <div className="mx-auto grid max-w-[1080px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {productVariants.map((variant) => (
+          {products.map((variant) => (
             <article
               key={variant.id}
               className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5"

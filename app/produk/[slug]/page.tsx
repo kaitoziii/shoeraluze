@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { productVariants } from "../../data/products";
+import { getProductBySlug } from "../../../lib/products-repo";
 import { shopeeUrl, whatsappVariantUrl } from "../../data/links";
 import { pageMeta, siteUrl } from "../../../lib/seo";
 import { JsonLd } from "../../components/JsonLd";
@@ -16,7 +17,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const variant = productVariants.find((item) => item.slug === slug);
+  const variant = (await getProductBySlug(slug)) ?? undefined;
   if (!variant) return {};
 
   return pageMeta({
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params;
-  const variant = productVariants.find((item) => item.slug === slug);
+  const variant = await getProductBySlug(slug);
   if (!variant) notFound();
 
   const price = Number(variant.price.replace(/[^0-9]/g, ""));
