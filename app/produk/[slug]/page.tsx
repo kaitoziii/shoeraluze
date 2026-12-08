@@ -6,6 +6,7 @@ import { productVariants } from "../../data/products";
 import { shopeeUrl, whatsappVariantUrl } from "../../data/links";
 import { pageMeta, siteUrl } from "../../../lib/seo";
 import { JsonLd } from "../../components/JsonLd";
+import { AddToCartButton } from "../../components/AddToCartButton";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -93,6 +94,7 @@ export default async function ProductDetailPage({ params }: Props) {
               {variant.description}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
+              <AddToCartButton variant={variant} />
               <a
                 href={whatsappVariantUrl(variant.name)}
                 target="_blank"

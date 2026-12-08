@@ -5,6 +5,7 @@ import { productVariants } from "../data/products";
 import { pageMeta, siteUrl } from "../../lib/seo";
 import { PageHeader } from "../components/PageHeader";
 import { JsonLd } from "../components/JsonLd";
+import { AddToCartButton } from "../components/AddToCartButton";
 
 export const metadata: Metadata = pageMeta({
   title: "Katalog Tisu Pembersih Sepatu",
@@ -53,9 +54,10 @@ export default function ProdukPage() {
               </h2>
               <p className="text-sm leading-6 text-muted">{variant.function}</p>
               <p className="text-base font-semibold">{variant.price}</p>
+              <AddToCartButton variant={variant} />
               <Link
                 href={`/produk/${variant.slug}`}
-                className="mt-auto inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-background px-5 text-sm font-semibold"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-background px-5 text-sm font-semibold"
               >
                 Lihat Detail
               </Link>

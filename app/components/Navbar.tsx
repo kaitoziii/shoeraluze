@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { whatsappUrl } from "../data/links";
+import { CartBadge } from "./CartBadge";
 
 const links = [
   { href: "/produk", label: "Katalog" },
@@ -26,6 +27,7 @@ export default function Navbar() {
           </Link>
         ))}
       </nav>
+      <CartBadge />
       <a
         href={whatsappUrl}
         target="_blank"

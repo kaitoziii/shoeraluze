@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "./components/JsonLd";
+import { CartProvider } from "./components/cart-provider";
 import { siteUrl } from "../lib/seo";
 import "./globals.css";
 
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             inLanguage: "id",
           }}
         />
-        {children}
+        <CartProvider>{children}</CartProvider>
       </body>
     </html>
   );
