@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "./components/JsonLd";
 import { CartProvider } from "./components/cart-provider";
+import Script from "next/script";
 import { siteUrl } from "../lib/seo";
 import "./globals.css";
 
@@ -18,9 +19,21 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
   return (
     <html lang="id">
       <body className="flex min-h-screen flex-col bg-background text-foreground antialiased">
+        {gaId ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`}
+            </Script>
+          </>
+        ) : null}
         <JsonLd
           data={{
             "@context": "https://schema.org",

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useCart } from "./cart-provider";
 import { primaryButton } from "./button-classes";
 import { parsePrice } from "../../lib/cart";
+import { track } from "../../lib/analytics";
 import type { ProductVariant } from "../data/products";
 
 export function AddToCartButton({ variant }: { variant: ProductVariant }) {
@@ -23,6 +24,10 @@ export function AddToCartButton({ variant }: { variant: ProductVariant }) {
           qty: 1,
         });
         setAdded(true);
+        track("add_to_cart", {
+          item_id: variant.slug,
+          value: parsePrice(variant.price),
+        });
         window.setTimeout(() => setAdded(false), 1500);
       }}
     >

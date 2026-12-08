@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { track } from "../../lib/analytics";
 import { useCart } from "../components/cart-provider";
 import { primaryButton, secondaryButton } from "../components/button-classes";
 import { formatRupiah } from "../../lib/cart";
@@ -16,6 +17,10 @@ type Errors = Record<string, string>;
 export function CheckoutForm() {
   const { items, subtotal } = useCart();
   const router = useRouter();
+  useEffect(() => {
+    track("begin_checkout", { value: subtotal });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- checkout dimulai sekali saat halaman dibuka
+  }, []);
   const [form, setForm] = useState({
     name: "",
     wa: "",
@@ -121,6 +126,10 @@ export function CheckoutForm() {
         ).snap;
         snap?.pay(data.token as string, {
           onSuccess: () => {
+            track("purchase", {
+              transaction_id: data.code,
+              value: subtotal + shippingCost,
+            });
             router.push(`/pesanan/${data.code}`);
           },
         });

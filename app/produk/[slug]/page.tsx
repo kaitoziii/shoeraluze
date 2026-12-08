@@ -8,6 +8,7 @@ import { shopeeUrl, whatsappVariantUrl } from "../../data/links";
 import { pageMeta, siteUrl } from "../../../lib/seo";
 import { JsonLd } from "../../components/JsonLd";
 import { AddToCartButton } from "../../components/AddToCartButton";
+import { TrackEvent } from "../../components/TrackEvent";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -118,6 +119,10 @@ export default async function ProductDetailPage({ params }: Props) {
       </div>
       <JsonLd data={structuredData} />
       <JsonLd data={breadcrumb} />
+      <TrackEvent
+        event="view_item"
+        params={{ item_id: variant.slug, value: price }}
+      />
     </main>
   );
 }
